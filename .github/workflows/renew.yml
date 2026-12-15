@@ -2,7 +2,7 @@ name: Auto Renew Bot-hosting
 
 on:
   schedule:
-    - cron: '00 22 */2 * *' # 每天UTC 1点 (北京时间9点, 一般都会推迟),自行根据服务到期时间调整
+    - cron: '00 22 */2 * *' # 每2天UTC 22:00 (北京时间次日06:00, 一般都会推迟),自行根据服务到期时间调整
   workflow_dispatch:
 
 jobs:
@@ -41,7 +41,17 @@ jobs:
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
         run: |
-          xvfb-run --auto-servernum python3 app.py
+        for attempt in 1 2 3; do
+          echo "===== 第 $attempt 次尝试 ====="
+            if xvfb-run --auto-servernum python3 app.py; then
+            echo "✅ 第 $attempt 次尝试成功"
+            exit 0
+          fi
+          echo "❌ 第 $attempt 次尝试失败"
+          if [ $attempt -lt 3 ]; then sleep 60; fi
+        done
+        echo "❌ 3 次尝试全部失败"
+        exit 1
 
       - name: 🧽 清理进程和临时文件
         if: always()
@@ -61,7 +71,7 @@ jobs:
           count=0
           for run_id in $runs; do
             count=$((count + 1))
-            if [ $count -gt 1 ]; then
+            if [ $count -gt 10 ]; then
               echo "删除运行记录: $run_id"
               gh run delete $run_id || true
             fi
