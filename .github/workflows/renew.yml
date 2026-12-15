@@ -41,17 +41,17 @@ jobs:
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
         run: |
-        for attempt in 1 2 3; do
-          echo "===== 第 $attempt 次尝试 ====="
+          for attempt in 1 2 3; do
+            echo "===== 第 $attempt 次尝试 ====="
             if xvfb-run --auto-servernum python3 app.py; then
-            echo "✅ 第 $attempt 次尝试成功"
-            exit 0
-          fi
-          echo "❌ 第 $attempt 次尝试失败"
-          if [ $attempt -lt 3 ]; then sleep 60; fi
-        done
-        echo "❌ 3 次尝试全部失败"
-        exit 1
+              echo "✅ 第 $attempt 次尝试成功"
+              exit 0
+            fi
+            echo "❌ 第 $attempt 次尝试失败"
+            if [ $attempt -lt 3 ]; then sleep 60; fi
+          done
+          echo "❌ 3 次尝试全部失败"
+          exit 1
 
       - name: 🧽 清理进程和临时文件
         if: always()
